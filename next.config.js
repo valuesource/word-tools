@@ -1,4 +1,19 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {}
+
+// The browser bundle (the crossword) only sees NEXT_PUBLIC_* variables. If
+// Vercel's Supabase integration provided other names, expose those public
+// values under the names the code reads. The service key is never mapped.
+const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
+const publicKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY
+
+const env = {}
+if (publicUrl) env.NEXT_PUBLIC_SUPABASE_URL = publicUrl
+if (publicKey) env.NEXT_PUBLIC_SUPABASE_ANON_KEY = publicKey
+
+const nextConfig = { env }
 
 module.exports = nextConfig
