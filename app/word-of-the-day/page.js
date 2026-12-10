@@ -1,5 +1,8 @@
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
+import { dateInZone } from '@/lib/wordOfTheDay'
+
+export const dynamic = 'force-dynamic'
 
 function getDayOfYear(date = new Date()) {
   const start = new Date(date.getFullYear(), 0, 0)
@@ -16,12 +19,24 @@ export const metadata = {
 }
 
 export default async function WordOfTheDayPage() {
-  const { data: words, error } = await supabase
-    .from('daily_words')
-    .select('*')
-    .order('id')
+  // Today's scheduled word (America/Chicago); if today's isn't set yet, the latest one before it.
+  const { data: scheduled } = await supabase
+    .from('word_of_day_schedule')
+    .select('feature_date, daily_words(*)')
+    .lte('feature_date', dateInZone())
+    .order('feature_date', { ascending: false })
+    .limit(1)
+    .maybeSingle()
 
-  if (error || !words || words.length === 0) {
+  let item = scheduled?.daily_words
+
+  if (!item) {
+    // No schedule yet: fall back to the old day-of-year rotation.
+    const { data: words } = await supabase.from('daily_words').select('*').order('id')
+    if (words?.length) item = words[getDayOfYear() % words.length]
+  }
+
+  if (!item) {
     return (
       <main className="page">
         <h1>Word Of The Day</h1>
@@ -29,9 +44,6 @@ export default async function WordOfTheDayPage() {
       </main>
     )
   }
-
-  const index = getDayOfYear() % words.length
-  const item = words[index]
 
   return (
     <main className="page">

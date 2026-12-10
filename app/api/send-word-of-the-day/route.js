@@ -1,17 +1,10 @@
 import { Resend } from 'resend'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
+import { ensureTodaysWord } from '@/lib/wordOfTheDay'
 
 export const dynamic = 'force-dynamic'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
-
-function getDayOfYear(date = new Date()) {
-  const start = new Date(date.getFullYear(), 0, 0)
-  const diff = date - start
-  const oneDay = 1000 * 60 * 60 * 24
-
-  return Math.floor(diff / oneDay)
-}
 
 function buildEmailHtml(word, subscriber) {
   const unsubscribeUrl =
@@ -55,17 +48,16 @@ export async function GET(request) {
 return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { data: words, error: wordsError } = await supabaseAdmin
-    .from('daily_words')
-    .select('*')
-    .order('id')
-
-  if (wordsError || !words || words.length === 0) {
-    return Response.json({ error: 'No daily words found' }, { status: 500 })
+  let word
+  try {
+    const scheduled = await ensureTodaysWord()
+    word = scheduled?.daily_words
+  } catch (e) {
+    return Response.json({ error: e.message }, { status: 500 })
   }
-
-  const index = getDayOfYear() % words.length
-  const word = words[index]
+  if (!word) {
+    return Response.json({ error: 'No word scheduled for today' }, { status: 500 })
+  }
 
 const { data: subscribers, error: subscribersError } = await supabaseAdmin
   .from('word_of_day_subscribers')
