@@ -45,8 +45,8 @@ export default function DailyGridPage() {
 
     // ---- Supabase client (guarded) ----------------------------------------
     let supabase = null;
-    const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const SB_URL = process.env.NEXT_PUBLIC_Bad_Ass_Word_Site_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const SB_KEY = process.env.NEXT_PUBLIC_Bad_Ass_Word_Site_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (SB_URL && SB_KEY) {
       try { supabase = createClient(SB_URL, SB_KEY); } catch { supabase = null; }
     }
