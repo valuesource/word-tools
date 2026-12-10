@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
+import { dateInZone } from '@/lib/wordOfTheDay'
 
 function getDayOfYear(date = new Date()) {
   const start = new Date(date.getFullYear(), 0, 0)
@@ -31,12 +32,24 @@ export default async function WordOfTheDayPage({ searchParams }) {
       ? { ok: false, text: SIGNUP_MESSAGES[query.error] }
       : null
 
-  const { data: words, error } = await supabase
-    .from('daily_words')
-    .select('*')
-    .order('id')
+  // Today's scheduled word (America/Chicago); if today's isn't set yet, the latest one before it.
+  const { data: scheduled } = await supabase
+    .from('word_of_day_schedule')
+    .select('feature_date, daily_words(*)')
+    .lte('feature_date', dateInZone())
+    .order('feature_date', { ascending: false })
+    .limit(1)
+    .maybeSingle()
 
-  if (error || !words || words.length === 0) {
+  let item = scheduled?.daily_words
+
+  if (!item) {
+    // No schedule yet: fall back to the old day-of-year rotation.
+    const { data: words } = await supabase.from('daily_words').select('*').order('id')
+    if (words?.length) item = words[getDayOfYear() % words.length]
+  }
+
+  if (!item) {
     return (
       <main className="page">
         <h1>Word Of The Day</h1>
@@ -44,9 +57,6 @@ export default async function WordOfTheDayPage({ searchParams }) {
       </main>
     )
   }
-
-  const index = getDayOfYear() % words.length
-  const item = words[index]
 
   return (
     <main className="page">
@@ -89,7 +99,7 @@ export default async function WordOfTheDayPage({ searchParams }) {
         {item.notes && <p><strong>Notes:</strong> {item.notes}</p>}
 
         <p style={{ fontSize: 12, color: '#6b7280', marginTop: 24 }}>
-          Definitions from WordNet 3.0, Copyright 2006 by Princeton University. All rights reserved.
+          Definitions from WordNet 3.0 (Copyright 2006 by Princeton University) and Wiktionary (CC BY-SA 4.0).
         </p>
       </section>
 

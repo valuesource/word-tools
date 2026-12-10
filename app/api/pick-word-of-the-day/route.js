@@ -1,0 +1,23 @@
+import { pickWordForDate, dateInZone, addDays } from '@/lib/wordOfTheDay'
+
+export const dynamic = 'force-dynamic'
+export const maxDuration = 60
+
+// Nightly (vercel.json cron): picks tomorrow's Word Of The Day from today's trending searches.
+// Optional ?date=YYYY-MM-DD to (re)pick a specific day.
+export async function GET(request) {
+  if (request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  const requested = new URL(request.url).searchParams.get('date')
+  const featureDate = /^\d{4}-\d{2}-\d{2}$/.test(requested || '') ? requested : addDays(dateInZone(), 1)
+
+  try {
+    const result = await pickWordForDate(featureDate)
+    console.log('[word-of-the-day] picked', JSON.stringify(result))
+    return Response.json(result)
+  } catch (e) {
+    console.error('[word-of-the-day] pick failed', e)
+    return Response.json({ error: e.message }, { status: 500 })
+  }
+}

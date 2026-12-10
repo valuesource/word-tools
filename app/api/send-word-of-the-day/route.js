@@ -1,16 +1,9 @@
 import { Resend } from 'resend'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
+import { ensureTodaysWord } from '@/lib/wordOfTheDay'
 
 export const dynamic = 'force-dynamic'
 
-
-function getDayOfYear(date = new Date()) {
-  const start = new Date(date.getFullYear(), 0, 0)
-  const diff = date - start
-  const oneDay = 1000 * 60 * 60 * 24
-
-  return Math.floor(diff / oneDay)
-}
 
 function buildEmailHtml(word, subscriber) {
   const unsubscribeUrl =
@@ -37,7 +30,7 @@ function buildEmailHtml(word, subscriber) {
         View more word tools:
         <a href="https://wordunscramblr.net/word-of-the-day">Word Of The Day</a>
       </p>
-      <p style="font-size:11px;color:#888;">Definition from WordNet 3.0, Copyright 2006 by Princeton University.</p>
+      <p style="font-size:11px;color:#888;">Definitions from WordNet 3.0 (Copyright 2006 by Princeton University) and Wiktionary (CC BY-SA 4.0).</p>
       <p style="font-size:12px;color:#666;margin-top:30px;">
         You are receiving this because you subscribed to WordUnscramblr Word Of The Day.
         <br />
@@ -61,17 +54,16 @@ return Response.json({ error: 'Unauthorized' }, { status: 401 })
   // Created here, not at import: a missing key must not break the whole build.
   const resend = new Resend(process.env.RESEND_API_KEY)
 
-  const { data: words, error: wordsError } = await supabaseAdmin
-    .from('daily_words')
-    .select('*')
-    .order('id')
-
-  if (wordsError || !words || words.length === 0) {
-    return Response.json({ error: 'No daily words found' }, { status: 500 })
+  let word
+  try {
+    const scheduled = await ensureTodaysWord()
+    word = scheduled?.daily_words
+  } catch (e) {
+    return Response.json({ error: e.message }, { status: 500 })
   }
-
-  const index = getDayOfYear() % words.length
-  const word = words[index]
+  if (!word) {
+    return Response.json({ error: 'No word scheduled for today' }, { status: 500 })
+  }
 
 const { data: subscribers, error: subscribersError } = await supabaseAdmin
   .from('word_of_day_subscribers')
