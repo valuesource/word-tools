@@ -1,4 +1,5 @@
 import { pickWordForDate, dateInZone, addDays } from '@/lib/wordOfTheDay'
+import { sendPickNotice } from '@/lib/pickNotice'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -15,6 +16,12 @@ export async function GET(request) {
   try {
     const result = await pickWordForDate(featureDate)
     console.log('[word-of-the-day] picked', JSON.stringify(result))
+    try {
+      result.noticeSent = await sendPickNotice(featureDate)
+    } catch (e) {
+      console.error('[word-of-the-day] pick email failed', e)
+      result.noticeSent = false
+    }
     return Response.json(result)
   } catch (e) {
     console.error('[word-of-the-day] pick failed', e)
