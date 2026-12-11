@@ -2,14 +2,14 @@ import { lettersParam } from '@/lib/wordPages'
 import InternalLinks from '@/components/InternalLinks'
 import SeoContent from '@/components/SeoContent'
 import ListPageTemplate from '@/components/ListPageTemplate'
-import { getListData, listMetadata, parsePage } from '@/lib/listPage'
+import { getListData, listMetadata, pageQuery, parsePage } from '@/lib/listPage'
 
 const BASE = '/words-containing'
 
 async function resolve({ params, searchParams }) {
   const { pattern: raw } = await params
-  const pattern = lettersParam(raw, BASE, { max: 10 })
   const page = parsePage((await searchParams)?.page)
+  const pattern = lettersParam(raw, BASE, { max: 10, query: pageQuery(page) })
   return {
     pattern,
     path: `${BASE}/${pattern}`,

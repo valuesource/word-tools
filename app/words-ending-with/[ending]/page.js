@@ -2,14 +2,14 @@ import { lettersParam } from '@/lib/wordPages'
 import InternalLinks from '@/components/InternalLinks'
 import SeoContent from '@/components/SeoContent'
 import ListPageTemplate from '@/components/ListPageTemplate'
-import { getListData, listMetadata, parsePage } from '@/lib/listPage'
+import { getListData, listMetadata, pageQuery, parsePage } from '@/lib/listPage'
 
 const BASE = '/words-ending-with'
 
 async function resolve({ params, searchParams }) {
   const { ending: raw } = await params
-  const ending = lettersParam(raw, BASE, { max: 6 })
   const page = parsePage((await searchParams)?.page)
+  const ending = lettersParam(raw, BASE, { max: 6, query: pageQuery(page) })
   return {
     ending,
     path: `${BASE}/${ending}`,

@@ -2,14 +2,14 @@ import { lettersParam } from '@/lib/wordPages'
 import InternalLinks from '@/components/InternalLinks'
 import SeoContent from '@/components/SeoContent'
 import ListPageTemplate from '@/components/ListPageTemplate'
-import { getListData, listMetadata, parsePage } from '@/lib/listPage'
+import { getListData, listMetadata, pageQuery, parsePage } from '@/lib/listPage'
 
 const BASE = '/words-starting-with'
 
 async function resolve({ params, searchParams }) {
   const { letter } = await params
-  const prefix = lettersParam(letter, BASE, { max: 5 })
   const page = parsePage((await searchParams)?.page)
+  const prefix = lettersParam(letter, BASE, { max: 5, query: pageQuery(page) })
   return {
     prefix,
     path: `${BASE}/${prefix}`,
