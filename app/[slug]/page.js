@@ -1,13 +1,8 @@
-import { cache } from 'react'
 import { notFound } from 'next/navigation'
-import { wordSelect, applyBestWordOrder } from '@/lib/wordQueries'
-import { fetchWords, SITE_URL } from '@/lib/wordPages'
-import JsonLd from '@/components/JsonLd'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import { supabase } from '@/lib/supabase'
 import InternalLinks from '@/components/InternalLinks'
 import SeoContent from '@/components/SeoContent'
-import WordList from '@/components/WordList'
+import ListPageTemplate from '@/components/ListPageTemplate'
+import { getListData, listMetadata, parsePage } from '@/lib/listPage'
 
 function lengthFromSlug(slug) {
   const match = /^(\d{1,2})-letter-words$/.exec(slug || '')
@@ -15,52 +10,45 @@ function lengthFromSlug(slug) {
   return length >= 2 && length <= 15 ? length : 0
 }
 
-const getWords = cache((length) =>
-  fetchWords(applyBestWordOrder(supabase.from('words').select(wordSelect()).eq('length', length)).limit(500))
-)
-
-export async function generateMetadata({ params }) {
-  const { slug } = await params
-  const length = lengthFromSlug(slug)
-  if (!length) return { title: 'Page Not Found', robots: { index: false } }
-
-  return {
-    title: `${length} Letter Words`,
-    description: `Browse ${length} letter words for Wordle, Scrabble, crosswords and other word games, ranked by how common they are and their Scrabble score.`,
-    alternates: { canonical: `/${length}-letter-words` },
-  }
-}
-
-export default async function Page({ params }) {
+async function resolve({ params, searchParams }) {
   const { slug } = await params
   const length = lengthFromSlug(slug)
   if (!length) notFound()
 
-  const words = await getWords(length)
-  if (!words.length) notFound()
+  const page = parsePage((await searchParams)?.page)
+  return {
+    length,
+    path: `/${length}-letter-words`,
+    title: `${length} Letter Words`,
+    data: await getListData('length', length, page),
+  }
+}
 
+export async function generateMetadata({ params, searchParams }) {
+  const { slug } = await params
+  if (!lengthFromSlug(slug)) return { title: 'Page Not Found', robots: { index: false } }
+
+  const { length, path, title, data } = await resolve({ params, searchParams })
+  return listMetadata({
+    title,
+    description: `Browse ${length} letter words for Wordle, Scrabble, crosswords and other word games, ranked by how common they are and their Scrabble score.`,
+    path,
+    page: data.page,
+    pages: data.pages,
+  })
+}
+
+export default async function Page(props) {
+  const { length, path, title, data } = await resolve(props)
   return (
-    <>
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          name: `${length} Letter Words`,
-          description: `Find ${length} letter words for word games and puzzles.`,
-          url: `${SITE_URL}/${length}-letter-words`,
-        }}
-      />
-      <main className="page">
-        <Breadcrumbs items={[{ label: `${length} Letter Words`, href: `/${length}-letter-words` }]} />
-        <h1>{length} Letter Words</h1>
-        <p>Browse {length} letter words for Wordle, Scrabble, and other word games.</p>
-
-        <WordList words={words} />
-
-        <SeoContent type="length" length={length} />
-
-        <InternalLinks length={length} />
-      </main>
-    </>
+    <ListPageTemplate
+      title={title}
+      intro={`Browse ${length} letter words for Wordle, Scrabble, and other word games.`}
+      path={path}
+      data={data}
+    >
+      <SeoContent type="length" length={length} />
+      <InternalLinks length={length} />
+    </ListPageTemplate>
   )
 }

@@ -1,65 +1,45 @@
-import { cache } from 'react'
-import { notFound } from 'next/navigation'
-import { wordSelect, applyBestWordOrder } from '@/lib/wordQueries'
-import { fetchWords, lettersParam, SITE_URL } from '@/lib/wordPages'
-import JsonLd from '@/components/JsonLd'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import { supabase } from '@/lib/supabase'
+import { lettersParam } from '@/lib/wordPages'
 import InternalLinks from '@/components/InternalLinks'
 import SeoContent from '@/components/SeoContent'
-import WordList from '@/components/WordList'
+import ListPageTemplate from '@/components/ListPageTemplate'
+import { getListData, listMetadata, parsePage } from '@/lib/listPage'
 
 const BASE = '/words-containing'
 
-const getWords = cache((pattern) =>
-  fetchWords(applyBestWordOrder(supabase.from('words').select(wordSelect()).like('word', `%${pattern}%`)).limit(500))
-)
-
-export async function generateMetadata({ params }) {
+async function resolve({ params, searchParams }) {
   const { pattern: raw } = await params
   const pattern = lettersParam(raw, BASE, { max: 10 })
-  const up = pattern.toUpperCase()
-
+  const page = parsePage((await searchParams)?.page)
   return {
-    title: `Words Containing ${up}`,
-    description: `Find words that contain ${up} for Wordle, Scrabble, crossword puzzles, and word games.`,
-    alternates: { canonical: `${BASE}/${pattern}` },
+    pattern,
+    path: `${BASE}/${pattern}`,
+    title: `Words Containing ${pattern.toUpperCase()}`,
+    data: await getListData('contains', pattern, page),
   }
 }
 
-export default async function Page({ params }) {
-  const { pattern: raw } = await params
-  const pattern = lettersParam(raw, BASE, { max: 10 })
-  const up = pattern.toUpperCase()
+export async function generateMetadata(props) {
+  const { pattern, path, title, data } = await resolve(props)
+  return listMetadata({
+    title,
+    description: `Find words that contain ${pattern.toUpperCase()} for Wordle, Scrabble, crossword puzzles, and word games.`,
+    path,
+    page: data.page,
+    pages: data.pages,
+  })
+}
 
-  const words = await getWords(pattern)
-  if (!words.length) notFound()
-
+export default async function Page(props) {
+  const { pattern, path, title, data } = await resolve(props)
   return (
-    <>
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          name: `Words Containing ${up}`,
-          description: `Find words containing ${up} for word games and puzzles.`,
-          url: `${SITE_URL}${BASE}/${pattern}`,
-        }}
-      />
-      <main className="page">
-        <Breadcrumbs items={[{ label: `Words Containing ${up}`, href: `${BASE}/${pattern}` }]} />
-        <h1>Words Containing {up}</h1>
-
-        <p>
-          Browse words that contain the letters <strong>{up}</strong>.
-        </p>
-
-        <WordList words={words} />
-
-        <SeoContent type="letters" letters={pattern} />
-
-        <InternalLinks letters={pattern} />
-      </main>
-    </>
+    <ListPageTemplate
+      title={title}
+      intro={`Browse words that contain the letters ${pattern.toUpperCase()}.`}
+      path={path}
+      data={data}
+    >
+      <SeoContent type="letters" letters={pattern} />
+      <InternalLinks letters={pattern} />
+    </ListPageTemplate>
   )
 }
