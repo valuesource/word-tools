@@ -1,63 +1,103 @@
+import Link from 'next/link'
+
 export const metadata = {
   title: 'Privacy Policy',
-  description: 'Privacy Policy for WordUnscramblr.',
+  description: 'How WordUnscramblr uses cookies, analytics, advertising, and the information you give us.',
+  alternates: { canonical: '/privacy-policy' },
 }
+
+const UPDATED = 'December 8, 2026'
 
 export default function PrivacyPolicyPage() {
   return (
-    <main
-      style={{
-        maxWidth: 900,
-        margin: '0 auto',
-        padding: 40,
-      }}
-    >
+    <main className="page" style={{ maxWidth: 900 }}>
       <h1>Privacy Policy</h1>
+      <p><em>Last updated: {UPDATED}</em></p>
 
       <p>
-        This Privacy Policy explains how WordUnscramblr collects and uses
-        information.
+        This policy explains what information WordUnscramblr (wordunscramblr.net) collects, how it is used, and the
+        choices you have. You can use the word tools without creating an account.
       </p>
 
-      <h2>Information We Collect</h2>
-
+      <h2>Information you give us</h2>
+      <ul>
+        <li>
+          <strong>Word Of The Day emails.</strong> If you subscribe, we store your email address and the date you
+          subscribed so we can send you one email a day. We use{' '}
+          <a href="https://resend.com/legal/privacy-policy">Resend</a> to deliver these emails. Every email has an
+          unsubscribe link, and you can unsubscribe at any time.
+        </li>
+        <li>
+          <strong>Crossword progress.</strong> The Daily Grid saves your progress so you can come back to a puzzle.
+          It is stored under a random ID kept in your browser (or under your account if you are signed in). It does
+          not include your name or email address.
+        </li>
+        <li>
+          <strong>Letters you search for</strong> are used to show results. They are part of the page address, so
+          they may appear in our analytics and server logs.
+        </li>
+      </ul>
       <p>
-        We may collect anonymous analytics information such as page visits,
-        browser type, device information, and general usage data.
+        This information is stored with our database provider, <a href="https://supabase.com/privacy">Supabase</a>,
+        and our website host, <a href="https://vercel.com/legal/privacy-policy">Vercel</a>. We do not sell it.
       </p>
 
-      <h2>Cookies</h2>
-
+      <h2>Analytics</h2>
       <p>
-        WordUnscramblr may use cookies and similar technologies to improve the
-        user experience and analyze site traffic.
+        We use <a href="https://policies.google.com/privacy">Google Analytics</a> and{' '}
+        <a href="https://privacy.microsoft.com/privacystatement">Microsoft Clarity</a> to understand how visitors use
+        the site, such as which pages are visited, how long visits last, and what device and browser are used.
+        Microsoft Clarity may record how you move and click on a page to help us improve its design. These services
+        use cookies and similar technologies. You can opt out of Google Analytics with the{' '}
+        <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>.
       </p>
 
       <h2>Advertising</h2>
-
+      <p>We show ads through Google AdSense.</p>
+      <ul>
+        <li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
+        <li>
+          Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your visits to
+          this site and/or other sites on the Internet.
+        </li>
+        <li>
+          You may opt out of personalized advertising by visiting{' '}
+          <a href="https://adssettings.google.com">Google Ads Settings</a>. You can also opt out of some third-party
+          vendors&apos; use of cookies for personalized advertising at{' '}
+          <a href="https://www.aboutads.info/choices/">www.aboutads.info/choices</a>.
+        </li>
+        <li>
+          Learn more about <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.
+        </li>
+      </ul>
+      <h2>Cookies</h2>
       <p>
-        Third-party advertising partners such as Google AdSense may use cookies
-        to serve personalized ads.
+        Cookies are small files stored by your browser. Besides the analytics and advertising cookies above, the site
+        uses your browser&apos;s local storage to remember crossword progress. You can block or delete cookies in your
+        browser settings; the word tools will keep working.
       </p>
 
-      <h2>Third-Party Services</h2>
-
+      <h2>Children</h2>
       <p>
-        We may use third-party services including analytics and advertising
-        providers.
+        WordUnscramblr is a general-audience site and is not directed to children under 13. We do not knowingly collect
+        personal information from children under 13. If you believe a child has subscribed to our emails, contact us
+        and we will delete the address.
       </p>
 
-      <h2>Changes To This Policy</h2>
-
+      <h2>Your choices and rights</h2>
       <p>
-        This Privacy Policy may be updated periodically.
+        You can ask us to show, correct or delete the information we hold about you, such as your email address, by
+        emailing <a href="mailto:contact@wordunscramblr.net">contact@wordunscramblr.net</a>. Depending on where you
+        live (for example the EU, UK or California), you may have additional rights, which we will honor.
       </p>
+
+      <h2>Changes to this policy</h2>
+      <p>We may update this policy. The date at the top shows when it last changed.</p>
 
       <h2>Contact</h2>
-
       <p>
-        If you have questions about this Privacy Policy, please contact us
-        through the contact page.
+        Questions about this policy? Email <a href="mailto:contact@wordunscramblr.net">contact@wordunscramblr.net</a> or
+        use our <Link href="/contact">contact page</Link>.
       </p>
     </main>
   )

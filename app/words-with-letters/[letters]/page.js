@@ -1,4 +1,6 @@
+import { cache } from 'react'
 import { wordSelect, applyBestWordOrder } from '@/lib/wordQueries'
+import { fetchWords, lettersParam, resultRobots, SITE_URL } from '@/lib/wordPages'
 import JsonLd from '@/components/JsonLd'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import WordList from '@/components/WordList'
@@ -6,57 +8,55 @@ import InternalLinks from '@/components/InternalLinks'
 import { supabase } from '@/lib/supabase'
 import SeoContent from '@/components/SeoContent'
 
+const BASE = '/words-with-letters'
+
+const getWords = cache((letters) => {
+  let query = supabase.from('words').select(wordSelect())
+  for (const char of new Set(letters)) query = query.like('word', `%${char}%`)
+  return fetchWords(applyBestWordOrder(query).limit(500))
+})
+
 export async function generateMetadata({ params }) {
-  const resolvedParams = await params
-  const letters = resolvedParams.letters || ''
+  const { letters: raw } = await params
+  const letters = lettersParam(raw, BASE, { max: 10 })
+  const up = letters.toUpperCase()
+  const words = await getWords(letters)
 
   return {
-    title: `Words with Letters ${letters.toUpperCase()}`,
-    description: `Find all words containing the letters ${letters}. Great for Scrabble, Wordle, and word games.`,
+    title: `Words With Letters ${up}`,
+    description: `Find words that contain all of the letters ${up}, for Scrabble, Wordle, and word games.`,
+    alternates: { canonical: `${BASE}/${letters}` },
+    robots: resultRobots(words),
   }
 }
 
 export default async function Page({ params }) {
-  const resolvedParams = await params
-  const letters = (resolvedParams.letters || '').toLowerCase()
-  const chars = letters.split('')
+  const { letters: raw } = await params
+  const letters = lettersParam(raw, BASE, { max: 10 })
+  const up = letters.toUpperCase()
+  const words = await getWords(letters)
 
-  let query = supabase.from('words').select('word')
-
-  chars.forEach((char) => {
-    query = query.ilike('word', `%${char}%`)
-  })
-
-  const { data, error } = await query
-  .select(wordSelect())
-  applyBestWordOrder(query).limit(500)
   return (
     <>
-    <JsonLd
-  data={{
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: `Words With Letters ${letters.toUpperCase()}`,
-    description: `Find words with the letters ${letters.toUpperCase()} for word games and puzzles.`,
-    url: `https://wordunscramblr.net/words-with-letters/${letters}`,
-  }}
-/>
-    <div style={{ padding: 40 }}>
-      <Breadcrumbs items={[{ label: `Words With Letters ${letters.toUpperCase()}`, href: `/words-with-letters/${letters}` }]} />
-      <h1>Words with Letters {letters.toUpperCase()}</h1>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: `Words With Letters ${up}`,
+          description: `Find words with the letters ${up} for word games and puzzles.`,
+          url: `${SITE_URL}${BASE}/${letters}`,
+        }}
+      />
+      <main className="page">
+        <Breadcrumbs items={[{ label: `Words With Letters ${up}`, href: `${BASE}/${letters}` }]} />
+        <h1>Words With Letters {up}</h1>
 
-      <p>Showing words that contain all letters: {letters.toUpperCase()}</p>
+        <p>Words that contain every one of these letters, in any order: {up}</p>
 
-      {error && (
-        <p style={{ color: 'red' }}>
-          Database error: {error.message}
-        </p>
-      )}
-
-      <WordList words={data || []} />
-      <SeoContent type="letters" letters={letters} />
-   <InternalLinks letters={letters} length={letters.length} />
-    </div>
+        <WordList words={words} />
+        <SeoContent type="letters" letters={letters} />
+        <InternalLinks letters={letters} length={letters.length} />
+      </main>
     </>
   )
 }

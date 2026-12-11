@@ -1,36 +1,14 @@
 export default function WordList({ words = [] }) {
   if (!words.length) {
-    return <p>No words found yet.</p>
+    return <p className="notice">No words found for these letters. Try different letters or a shorter pattern.</p>
   }
 
   return (
-    <ul
-      style={{
-        columns: 3,
-        gap: 40,
-      }}
-    >
+    <ul className="word-list">
       {words.map((item) => (
-        <li
-          key={item.word}
-          style={{
-            marginBottom: 8,
-            breakInside: 'avoid',
-          }}
-        >
+        <li key={item.word}>
           <strong>{item.word}</strong>
-
-          {typeof item.scrabble_score === 'number' && (
-            <span
-              style={{
-                marginLeft: 8,
-                color: '#666',
-                fontSize: 14,
-              }}
-            >
-              {item.scrabble_score} pts
-            </span>
-          )}
+          {typeof item.scrabble_score === 'number' && <span className="pts">{item.scrabble_score} pts</span>}
         </li>
       ))}
     </ul>

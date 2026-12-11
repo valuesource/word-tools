@@ -1,75 +1,66 @@
+import { cache } from 'react'
+import { notFound } from 'next/navigation'
 import { wordSelect, applyBestWordOrder } from '@/lib/wordQueries'
+import { fetchWords, SITE_URL } from '@/lib/wordPages'
 import JsonLd from '@/components/JsonLd'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { supabase } from '@/lib/supabase'
-import { notFound } from 'next/navigation'
 import InternalLinks from '@/components/InternalLinks'
 import SeoContent from '@/components/SeoContent'
 import WordList from '@/components/WordList'
 
+function lengthFromSlug(slug) {
+  const match = /^(\d{1,2})-letter-words$/.exec(slug || '')
+  const length = match ? Number(match[1]) : 0
+  return length >= 2 && length <= 15 ? length : 0
+}
+
+const getWords = cache((length) =>
+  fetchWords(applyBestWordOrder(supabase.from('words').select(wordSelect()).eq('length', length)).limit(500))
+)
+
 export async function generateMetadata({ params }) {
-  const resolvedParams = await params
-  const slug = resolvedParams.slug || ''
-
-  if (!slug.endsWith('-letter-words')) {
-    return {
-      title: 'Page Not Found',
-    }
-  }
-
-  const length = slug.replace('-letter-words', '')
+  const { slug } = await params
+  const length = lengthFromSlug(slug)
+  if (!length) return { title: 'Page Not Found', robots: { index: false } }
 
   return {
     title: `${length} Letter Words`,
-    description: `Find ${length} letter words for Wordle, Scrabble, and word games.`,
+    description: `Browse ${length} letter words for Wordle, Scrabble, crosswords and other word games, ranked by how common they are and their Scrabble score.`,
+    alternates: { canonical: `/${length}-letter-words` },
   }
 }
 
 export default async function Page({ params }) {
-  const resolvedParams = await params
-  const slug = resolvedParams.slug || ''
+  const { slug } = await params
+  const length = lengthFromSlug(slug)
+  if (!length) notFound()
 
-  if (!slug.endsWith('-letter-words')) {
-    notFound()
-  }
-
-  const length = Number(slug.replace('-letter-words', ''))
-
-  if (!length || length < 2 || length > 15) {
-    notFound()
-  }
-
-  let query = supabase
-    .from('words')
-    .select(wordSelect())
-    .eq('length', length)
-  query = applyBestWordOrder(query).limit(500)
-  const { data, error } = await query
+  const words = await getWords(length)
+  if (!words.length) notFound()
 
   return (
     <>
-    <JsonLd
-  data={{
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: `${length} Letter Words`,
-    description: `Find ${length} letter words for word games and puzzles.`,
-    url: `https://wordunscramblr.net/${length}-letter-words`,
-  }}
-/>
-    <div style={{ padding: 40 }}>
-      <Breadcrumbs items={[{ label: `${length} Letter Words`, href: `/${length}-letter-words` }]} />
-      <h1>{length} Letter Words</h1>
-      <p>Browse {length} letter words for Wordle, Scrabble, and other word games.</p>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: `${length} Letter Words`,
+          description: `Find ${length} letter words for word games and puzzles.`,
+          url: `${SITE_URL}/${length}-letter-words`,
+        }}
+      />
+      <main className="page">
+        <Breadcrumbs items={[{ label: `${length} Letter Words`, href: `/${length}-letter-words` }]} />
+        <h1>{length} Letter Words</h1>
+        <p>Browse {length} letter words for Wordle, Scrabble, and other word games.</p>
 
-      {error && <p style={{ color: 'red' }}>Database error: {error.message}</p>}
+        <WordList words={words} />
 
-      <WordList words={data || []} />
+        <SeoContent type="length" length={length} />
 
-      <SeoContent type="length" length={length} />
-
-      <InternalLinks length={length} />
-    </div>
+        <InternalLinks length={length} />
+      </main>
     </>
   )
 }

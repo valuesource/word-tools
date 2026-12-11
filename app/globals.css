@@ -8,11 +8,49 @@
   --card: #ffffff;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--bg);
   color: var(--dark);
+  line-height: 1.5;
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.notice {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+/* Word lists: 3 columns on desktop, fewer on small screens. */
+.word-list {
+  columns: 3 180px;
+  column-gap: 40px;
+  padding-left: 20px;
+}
+
+.word-list li {
+  margin-bottom: 8px;
+  break-inside: avoid;
+}
+
+.word-list .pts {
+  margin-left: 8px;
+  color: #666;
+  font-size: 14px;
 }
 
 a {
@@ -35,4 +73,99 @@ a:hover {
   max-width: 1100px;
   margin: 0 auto;
   padding: 40px;
+}
+
+/* ---- Site header --------------------------------------------------------
+   Pinned to the top on wide screens only. On phones and tablets it scrolls
+   away with the page so it never sits on top of the content. */
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 100;
+}
+
+.site-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.site-logo {
+  text-decoration: none;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--dark);
+  letter-spacing: -0.03em;
+}
+
+.site-logo span {
+  color: var(--green);
+}
+
+.site-nav {
+  display: flex;
+  gap: 18px;
+  width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: #374151;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.site-nav a:hover {
+  color: var(--green);
+}
+
+@media (min-width: 1000px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+  }
+
+  .site-header-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 18px 24px;
+  }
+
+  .site-logo {
+    font-size: 28px;
+  }
+
+  .site-nav {
+    width: auto;
+    gap: 20px;
+  }
+}
+
+/* Keep pages comfortable on phones (the default 40px padding eats the screen). */
+@media (max-width: 640px) {
+  .page {
+    padding: 24px 16px;
+  }
+}
+
+/* The crossword brings its own frame; give it a little breathing room. */
+.dg-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px clamp(0px, 2vw, 24px) 0;
 }
