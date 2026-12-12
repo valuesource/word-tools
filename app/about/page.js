@@ -30,8 +30,8 @@ export default function AboutPage() {
         because of what he could learn about the most basic asset of the internet... words.
       </p>
       <p>
-        Wordless pages on the internet make up less than 0.01% of the active web, and the majority of those are gag or
-        joke sites, exploitive art, or wordless or visual experiments. There probably would not be an internet if we
+        Intentionally wordless pages are estimated to make up well under 0.01% of the active web, and most of those are
+        gag or joke sites, exploitive art, or wordless or visual experiments. There probably would not be an internet if we
         could not post or communicate with words.
       </p>
 
