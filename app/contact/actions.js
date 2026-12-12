@@ -31,6 +31,8 @@ function overLimit(key, { max, windowMs }) {
 
 const clean = (value, max) => String(value ?? '').trim().slice(0, max)
 const oneLine = (value) => value.replace(/[\r\n]+/g, ' ')
+const escapeHtml = (value) =>
+  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 export async function sendContactMessage(_prev, formData) {
   const values = {
@@ -68,19 +70,32 @@ export async function sendContactMessage(_prev, formData) {
     return { error: `Sorry, the form isn't working right now. Please email ${CONTACT_EMAIL}.`, values }
   }
 
+  const subject = oneLine(`[Contact] ${values.topic} from ${values.name}`)
+  // Some inboxes (AgentMail's Reply button among them) answer the From address
+  // (word@) and ignore Reply-To, so put the visitor's address first, as a link.
+  const replyLink = `mailto:${encodeURIComponent(values.email)}?subject=${encodeURIComponent(`Re: ${subject}`)}`
+  const footer = `Sent from the contact form on wordunscramblr.net. To answer, write to ${values.email}, not word@.`
+
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
     from: 'WordUnscramblr Contact Form <word@wordunscramblr.net>',
     to: process.env.CONTACT_TO_EMAIL || CONTACT_EMAIL,
     replyTo: values.email,
-    subject: oneLine(`[Contact] ${values.topic} from ${values.name}`),
+    subject,
     text: [
+      `Reply to: ${values.email}`,
+      '',
       `Name: ${values.name}`,
-      `Email: ${values.email}`,
       `Topic: ${values.topic}`,
       '',
       values.message,
       '',
-      '-- Sent from the contact form on wordunscramblr.net. Reply to this email to answer.',
+      `-- ${footer}`,
+    ].join('\n'),
+    html: [
+      `<p style="font-size:16px"><strong>Reply to:</strong> <a href="${escapeHtml(replyLink)}">${escapeHtml(values.email)}</a></p>`,
+      `<p><strong>Name:</strong> ${escapeHtml(values.name)}<br><strong>Topic:</strong> ${escapeHtml(values.topic)}</p>`,
+      `<p style="white-space:pre-wrap">${escapeHtml(values.message)}</p>`,
+      `<p style="color:#666;font-size:12px">${escapeHtml(footer)}</p>`,
     ].join('\n'),
   })
 
