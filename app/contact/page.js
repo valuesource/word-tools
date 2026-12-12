@@ -1,35 +1,23 @@
+import ContactForm from '@/components/ContactForm'
+import { CONTACT_EMAIL } from '@/lib/contact'
+
 export const metadata = {
   title: 'Contact WordUnscramblr',
-  description: 'Contact the WordUnscramblr team.',
+  description: 'Send WordUnscramblr a question, word suggestion, bug report or partnership idea.',
+  alternates: { canonical: '/contact' },
 }
 
 export default function ContactPage() {
   return (
-    <main
-      style={{
-        maxWidth: 900,
-        margin: '0 auto',
-        padding: 40,
-      }}
-    >
-      <h1>Contact</h1>
+    <main className="page" style={{ maxWidth: 900 }}>
+      <h1>Contact WordUnscramblr.net</h1>
 
       <p>
-        Thank you for visiting WordUnscramblr.
+        Questions, word suggestions, bug reports and partnership ideas are all welcome. Use the form below, or email{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We usually reply within 2 business days.
       </p>
 
-      <p>
-        If you have questions, suggestions, bug reports, or partnership
-        inquiries, please email:
-      </p>
-
-      <p>
-        <strong>contact@wordunscramblr.net</strong>
-      </p>
-
-      <p>
-        We appreciate feedback and ideas that help improve the site.
-      </p>
+      <ContactForm />
     </main>
   )
 }

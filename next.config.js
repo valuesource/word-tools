@@ -20,6 +20,19 @@ const env = {}
 if (publicUrl) env.NEXT_PUBLIC_SUPABASE_URL = publicUrl
 if (publicKey) env.NEXT_PUBLIC_SUPABASE_ANON_KEY = publicKey
 
-const nextConfig = { env }
+const nextConfig = {
+  env,
+  // Send other sites the referring origin only, never the full page address.
+  // AdSense and analytics rely on it. Set explicitly so no default or later
+  // change can turn it into no-referrer.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [{ key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }],
+      },
+    ]
+  },
+}
 
 module.exports = nextConfig

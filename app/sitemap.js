@@ -22,6 +22,7 @@ const staticPages = [
   ['/about', 0.4],
   ['/contact', 0.3],
   ['/privacy-policy', 0.3],
+  ['/terms', 0.3],
 ]
 
 const commonPatterns = [
