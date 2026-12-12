@@ -6,7 +6,7 @@ export const metadata = {
   alternates: { canonical: '/privacy-policy' },
 }
 
-const UPDATED = 'December 8, 2026'
+const UPDATED = 'December 11, 2026'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -70,6 +70,12 @@ export default function PrivacyPolicyPage() {
           Learn more about <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.
         </li>
       </ul>
+      <p>
+        Visitors in the European Economic Area, the UK and Switzerland see a consent message from Google before
+        personalized ads are shown, and can change their choice at any time with the Privacy choices link at the bottom
+        of every page. Messages you send through our <Link href="/contact">contact form</Link> are only used to reply to
+        you.
+      </p>
       <h2>Cookies</h2>
       <p>
         Cookies are small files stored by your browser. Besides the analytics and advertising cookies above, the site

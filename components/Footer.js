@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import PrivacyChoicesLink from '@/components/PrivacyChoicesLink'
 
 export default function Footer() {
   return (
@@ -36,9 +37,15 @@ export default function Footer() {
             Privacy Policy
           </Link>
 
+          <Link href="/terms">
+            Terms of Use
+          </Link>
+
           <Link href="/contact">
             Contact
           </Link>
+
+          <PrivacyChoicesLink />
 
           <Link href="/guides">
             Guides
