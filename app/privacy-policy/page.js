@@ -6,7 +6,7 @@ export const metadata = {
   alternates: { canonical: '/privacy-policy' },
 }
 
-const UPDATED = 'December 11, 2026'
+const UPDATED = 'December 13, 2026'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -26,6 +26,13 @@ export default function PrivacyPolicyPage() {
           subscribed so we can send you one email a day. We use{' '}
           <a href="https://resend.com/legal/privacy-policy">Resend</a> to deliver these emails. Every email has an
           unsubscribe link, and you can unsubscribe at any time.
+        </li>
+        <li>
+          <strong>Contact messages.</strong> If you use our <Link href="/contact">contact form</Link> or email us,
+          we receive your name, email address, topic and message. Form messages are delivered by{' '}
+          <a href="https://resend.com/legal/privacy-policy">Resend</a>, and all messages to our contact address are
+          kept in our inbox at <a href="https://www.agentmail.to/legal/privacy">AgentMail</a>. We use them only to reply
+          to you.
         </li>
         <li>
           <strong>Crossword progress.</strong> The Daily Grid saves your progress so you can come back to a puzzle.
