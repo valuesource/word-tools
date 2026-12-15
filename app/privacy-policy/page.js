@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
         <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>.
       </p>
 
-      <h2>Advertising</h2>
+      <h2 id="advertising">Advertising</h2>
       <p>We show ads through Google AdSense.</p>
       <ul>
         <li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
