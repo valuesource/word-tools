@@ -80,8 +80,7 @@ export default function PrivacyPolicyPage() {
       <p>
         Visitors in the European Economic Area, the UK and Switzerland see a consent message from Google before
         personalized ads are shown, and can change their choice at any time with the Privacy choices link at the bottom
-        of every page. Messages you send through our <Link href="/contact">contact form</Link> are only used to reply to
-        you.
+        of every page.
       </p>
       <h2>Cookies</h2>
       <p>
