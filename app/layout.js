@@ -18,6 +18,8 @@ export const metadata = {
     url: '/',
   },
   twitter: { card: 'summary' },
+  // Tells Google which AdSense account owns the site (site verification).
+  other: { 'google-adsense-account': 'ca-pub-3078298049541588' },
 }
 
 export const viewport = {
@@ -28,14 +30,18 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-Y2S27B0Z0Y" strategy="afterInteractive" />
-        <Script
+      <head>
+        {/* AdSense as Google gives it: a plain async tag in <head>. next/script adds a
+            data-nscript attribute that AdSense warns about. It also loads Google's
+            consent message (Privacy & messaging) for EEA, UK and Swiss visitors. */}
+        <script
           async
-          strategy="afterInteractive"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3078298049541588"
           crossOrigin="anonymous"
         />
+      </head>
+      <body>
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-Y2S27B0Z0Y" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
