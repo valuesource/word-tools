@@ -22,6 +22,18 @@ if (publicKey) env.NEXT_PUBLIC_SUPABASE_ANON_KEY = publicKey
 
 const nextConfig = {
   env,
+  // The old "Unscramble X" pages showed a subset of "Words From Letters X".
+  // One page per letter set now: the unscramble addresses move there for good
+  // (permanent redirect), so Google sees one page instead of two near-copies.
+  async redirects() {
+    return [
+      {
+        source: '/unscramble/:letters',
+        destination: '/words-from-letters/:letters',
+        permanent: true,
+      },
+    ]
+  },
   // Send other sites the referring origin only, never the full page address.
   // AdSense and analytics rely on it. Set explicitly so no default or later
   // change can turn it into no-referrer.

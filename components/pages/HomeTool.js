@@ -378,7 +378,7 @@ onMouseLeave={(e) => {
   title: 'The Daily Grid Crossword',
   href: '/crossword',
   description:
-    'A challeging puzzle every day. Progress saved automatically. Replay past days from our archive.',
+    'A challenging puzzle every day. Progress saved automatically. Replay past days from our archive.',
 },
     ].map((item) => (
       <Link

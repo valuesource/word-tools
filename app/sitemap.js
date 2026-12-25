@@ -46,10 +46,8 @@ export default function sitemap() {
 
   for (const pattern of commonPatterns) entries.push({ path: `/words-containing/${pattern}`, priority: 0.5 })
 
-  for (const word of unscrambleExamples) {
-    entries.push({ path: `/unscramble/${word}`, priority: 0.5 })
-    entries.push({ path: `/words-from-letters/${word}`, priority: 0.5 })
-  }
+  // One page per letter set (the old /unscramble/ addresses redirect here).
+  for (const word of unscrambleExamples) entries.push({ path: `/words-from-letters/${word}`, priority: 0.5 })
 
   const seen = new Set()
   return entries

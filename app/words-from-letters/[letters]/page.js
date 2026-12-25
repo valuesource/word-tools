@@ -27,16 +27,24 @@ const getWords = cache((letters) => {
   )
 })
 
+// Exact anagrams use every letter once: with the letter counts already capped
+// by the query, any word as long as the input is one.
+const exactAnagrams = (words, letters) => words.filter((w) => w.length === letters.length)
+
 export async function generateMetadata({ params }) {
   const { letters: raw } = await params
   const letters = lettersParam(raw, BASE, { min: 2 })
   const up = letters.toUpperCase()
   const words = await getWords(letters)
 
+  const anagrams = exactAnagrams(words, letters)
+
   return {
-    title: `Words From Letters ${up}`,
+    title: `Unscramble ${up}: Anagrams and Words From Letters ${up}`,
     description: words.length
-      ? `${words.length === 500 ? '500+' : words.length} words can be made from ${up}, longest first.`
+      ? `${up} unscrambles to ${anagrams.length} exact anagram${anagrams.length === 1 ? '' : 's'}${
+          anagrams.length ? ` (${anagrams.slice(0, 4).map((w) => w.word.toUpperCase()).join(', ')})` : ''
+        } and ${words.length === 500 ? '500+' : words.length} words in all, longest first.`
       : `No words can be made from the letters ${up}.`,
     alternates: { canonical: `${BASE}/${letters}` },
     robots: resultRobots(words),
@@ -48,6 +56,8 @@ export default async function Page({ params }) {
   const letters = lettersParam(raw, BASE, { min: 2 })
   const up = letters.toUpperCase()
   const words = await getWords(letters)
+  const anagrams = exactAnagrams(words, letters)
+  const shorter = words.filter((w) => w.length < letters.length)
 
   return (
     <>
@@ -65,10 +75,24 @@ export default async function Page({ params }) {
         <h1>Words From Letters {up}</h1>
 
         <p>
-          Words you can make using some or all of these letters: <strong>{up}</strong>
+          Unscramble <strong>{up}</strong>: exact anagrams that use all {letters.length} letters come first, then every
+          shorter word you can make from some of them, longest first. Point values are standard Scrabble tile values,
+          without bonus squares.
         </p>
 
-        <WordList words={words} />
+        <h2>
+          Exact anagrams of {up} ({anagrams.length})
+        </h2>
+        {anagrams.length ? (
+          <WordList words={anagrams} />
+        ) : (
+          <p className="notice">No word uses all of these letters. The shorter words below use some of them.</p>
+        )}
+
+        <h2>
+          Shorter words from {up} ({words.length === 500 ? `${shorter.length}+` : shorter.length})
+        </h2>
+        <WordList words={shorter} />
 
         <InternalLinks letters={letters} length={letters.length} />
       </main>
