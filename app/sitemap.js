@@ -1,3 +1,8 @@
+import { getFeaturedDays, wordPath } from '@/lib/wotdArchive'
+
+// Rebuild hourly so each night's new Word of the Day is listed without a redeploy.
+export const revalidate = 3600
+
 const baseUrl = 'https://wordunscramblr.net'
 const letters = 'abcdefghijklmnopqrstuvwxyz'.split('')
 
@@ -33,8 +38,19 @@ const commonPatterns = [
 // Real words people commonly look up anagrams for.
 const unscrambleExamples = ['react', 'stone', 'listen', 'earth', 'heart', 'night', 'train', 'words', 'games', 'stare']
 
-export default function sitemap() {
+export default async function sitemap() {
   const entries = staticPages.map(([path, priority]) => ({ path, priority }))
+
+  // Past Words of the Day: the archive and one page per word (up to today only).
+  entries.push({ path: '/word-of-the-day/archive', priority: 0.6 })
+  try {
+    for (const day of await getFeaturedDays()) {
+      const path = wordPath(day.word)
+      if (path) entries.push({ path, priority: 0.5 })
+    }
+  } catch (error) {
+    console.error('sitemap: Word of the Day archive skipped', error.message)
+  }
 
   for (let i = 2; i <= 15; i++) entries.push({ path: `/${i}-letter-words`, priority: 0.8 })
 

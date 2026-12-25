@@ -78,6 +78,10 @@ export default async function WordOfTheDayPage({ searchParams }) {
         <p style={{ fontSize: 20, lineHeight: 1.7 }}>
           {item.definition}
         </p>
+
+        <p>
+          <Link href="/word-of-the-day/archive">See every past Word of the Day</Link>
+        </p>
       </section>
 
       <section className="card" style={{ marginTop: 40 }}>
@@ -147,6 +151,7 @@ export default async function WordOfTheDayPage({ searchParams }) {
         <h2>Explore More</h2>
 
         <ul>
+          <li><Link href="/word-of-the-day/archive">Word of the Day archive: every past word</Link></li>
           <li><Link href="/wordle-solver">Wordle Solver</Link></li>
           <li><Link href="/scrabble-word-finder">Scrabble Word Finder</Link></li>
           <li><Link href="/highest-scoring-words">Highest Scoring Words</Link></li>
