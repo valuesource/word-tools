@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import GuideByline from '@/components/GuideByline'
 
 export const metadata = {
   title: 'How To Win Wordle: Practical Strategies That Actually Help',
@@ -10,6 +11,7 @@ export default function HowToWinWordlePage() {
   return (
     <main style={{ maxWidth: 900, margin: '0 auto', padding: 40, lineHeight: 1.7 }}>
       <h1>How To Win Wordle</h1>
+      <GuideByline updated="2026-05-13" />
 
       <p>
         Winning Wordle consistently is not about guessing random five-letter
