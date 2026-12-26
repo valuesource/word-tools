@@ -26,6 +26,7 @@ import {
   usePrinter,
   useSavedWords,
 } from './PuzzleKit'
+import TeacherPackBar from '@/components/teacherPack/TeacherPackBar'
 
 // A font made for children learning to read and write: single-storey a and g, clear l and I.
 const andika = Andika({ weight: '400', subsets: ['latin'], display: 'swap' })
@@ -219,6 +220,15 @@ export default function SpellingPracticeTool({ initialActivity = 'trace' }) {
       </div>
 
       <Actions createLabel="Create worksheet" onCreate={() => commit(text)} print={print} canPrint={hasWords} hasKey={false} />
+
+      <TeacherPackBar
+        id="sp-tp"
+        words={committed}
+        onLoad={(value) => {
+          setText(value)
+          commit(value)
+        }}
+      />
 
       <Problems problems={sheet.problems} />
 

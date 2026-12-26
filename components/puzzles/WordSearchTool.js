@@ -21,6 +21,7 @@ import {
   usePrinter,
   useSavedWords,
 } from './PuzzleKit'
+import TeacherPackBar from '@/components/teacherPack/TeacherPackBar'
 
 const SAMPLE = TOPICS.animals
 const SIZE_OPTIONS = Array.from({ length: MAX_GRID - MIN_GRID + 1 }, (_, i) => {
@@ -192,6 +193,26 @@ export default function WordSearchTool() {
         onShuffle={() => setSeed(randomSeed())}
         print={print}
         canPrint={hasWords}
+      />
+
+      <TeacherPackBar
+        id="ws-tp"
+        words={committed}
+        onLoad={(value) => {
+          setText(value)
+          commit(value)
+        }}
+        pdfRequest={() => ({
+          tool: 'search',
+          words: committed,
+          level,
+          seed,
+          paper,
+          size,
+          directions,
+          look: { title, nameLine, instructions, lowercase, letterSize },
+        })}
+        pdfName={`${(title || 'word search').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`}
       />
 
       <Problems problems={puzzle.problems} />

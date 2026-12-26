@@ -15,9 +15,11 @@
     "dotenv": "^17.4.2",
     "next": "15",
     "nspell": "^2.1.5",
+    "pdf-lib": "^1.17.1",
     "react": "19",
     "react-dom": "19",
     "resend": "^6.12.4",
+    "stripe": "^23.4.0",
     "ws": "^8.20.0"
   },
   "devDependencies": {

@@ -25,6 +25,7 @@ import {
   usePrinter,
   useSavedWords,
 } from './PuzzleKit'
+import TeacherPackBar from '@/components/teacherPack/TeacherPackBar'
 
 export const MEANINGS_KEY = 'wordunscramblr:puzzle-meanings'
 
@@ -276,6 +277,15 @@ export default function VocabMatchingTool() {
         onShuffle={() => setSeed(randomSeed())}
         print={print}
         canPrint={hasWords}
+      />
+
+      <TeacherPackBar
+        id="vm-tp"
+        words={committed}
+        onLoad={(value) => {
+          setText(value)
+          commit(value)
+        }}
       />
 
       <Problems problems={sheet.problems} />

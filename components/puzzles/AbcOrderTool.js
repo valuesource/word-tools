@@ -21,6 +21,7 @@ import {
   usePrinter,
   useSavedWords,
 } from './PuzzleKit'
+import TeacherPackBar from '@/components/teacherPack/TeacherPackBar'
 
 const SAMPLE = TOPICS.animals
 const FORMATS = [
@@ -161,6 +162,15 @@ export default function AbcOrderTool() {
         onShuffle={() => setSeed(randomSeed())}
         print={print}
         canPrint={hasWords}
+      />
+
+      <TeacherPackBar
+        id="abc-tp"
+        words={committed}
+        onLoad={(value) => {
+          setText(value)
+          commit(value)
+        }}
       />
 
       <Problems problems={sheet.problems} />

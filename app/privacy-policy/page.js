@@ -6,7 +6,7 @@ export const metadata = {
   alternates: { canonical: '/privacy-policy' },
 }
 
-const UPDATED = 'December 13, 2026'
+const UPDATED = 'December 26, 2026'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -33,6 +33,18 @@ export default function PrivacyPolicyPage() {
           <a href="https://resend.com/legal/privacy-policy">Resend</a>, and all messages to our contact address are
           kept in our inbox at <a href="https://www.agentmail.to/legal/privacy">AgentMail</a>. We use them only to reply
           to you.
+        </li>
+        <li>
+          <strong>Teacher Pack account.</strong> If you sign in, we store your email address, whether your Teacher Pack
+          is on and until when, and the word lists you choose to save. Sign-in is handled by{' '}
+          <a href="https://supabase.com/privacy">Supabase</a>, which emails you a sign-in link and code (sent through{' '}
+          <a href="https://resend.com/legal/privacy-policy">Resend</a>).
+        </li>
+        <li>
+          <strong>Payments.</strong> Teacher Pack payments are made on{' '}
+          <a href="https://stripe.com/privacy">Stripe</a>&apos;s page. Stripe collects your card details and billing
+          information; we never see or store your card number. Stripe tells us whether the payment went through and
+          when your Teacher Pack renews or ends.
         </li>
         <li>
           <strong>Crossword progress.</strong> The Daily Grid saves your progress so you can come back to a puzzle.
@@ -85,7 +97,8 @@ export default function PrivacyPolicyPage() {
       <h2>Cookies</h2>
       <p>
         Cookies are small files stored by your browser. Besides the analytics and advertising cookies above, the site
-        uses your browser&apos;s local storage to remember crossword progress. You can block or delete cookies in your
+        uses your browser&apos;s local storage to remember crossword progress, the last word list (and meanings) you
+        used in the worksheet generators, and, if you sign in, to keep you signed in. You can block or delete cookies in your
         browser settings; the word tools will keep working.
       </p>
 
