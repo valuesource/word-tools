@@ -44,12 +44,14 @@ as $$
   select exists (
     select 1 from public.teacher_pack_members m
     where m.user_id = uid
+      and uid = auth.uid()          -- a teacher can only ask about themselves
       and m.status in ('active', 'trialing', 'past_due')
       and (m.current_period_end is null or m.current_period_end > now())
   );
 $$;
 
-revoke all on function public.teacher_pack_is_active(uuid) from public;
+-- Supabase grants execute to anon directly, so revoking from public alone is not enough.
+revoke all on function public.teacher_pack_is_active(uuid) from public, anon;
 grant execute on function public.teacher_pack_is_active(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
@@ -114,6 +116,8 @@ begin
   return new;
 end;
 $$;
+
+revoke all on function public.teacher_word_lists_guard() from public, anon, authenticated;
 
 drop trigger if exists teacher_word_lists_guard on public.teacher_word_lists;
 create trigger teacher_word_lists_guard
