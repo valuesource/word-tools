@@ -227,26 +227,57 @@ export function Problems({ problems }) {
   )
 }
 
-export function Actions({ onCreate, onShuffle, print, canPrint, createLabel }) {
+/** hasKey={false} (spelling practice) leaves out the answer-key buttons; onShuffle is optional. */
+export function Actions({ onCreate, onShuffle, print, canPrint, createLabel, hasKey = true, puzzleLabel = 'Print puzzle' }) {
   return (
     <div className="wu-actions">
       <button type="button" className="wu-btn is-primary" onClick={onCreate}>
         {createLabel}
       </button>
-      <button type="button" className="wu-btn" onClick={onShuffle}>
-        Shuffle again
-      </button>
+      {onShuffle && (
+        <button type="button" className="wu-btn" onClick={onShuffle}>
+          Shuffle again
+        </button>
+      )}
       <span className="wu-actions-gap" />
       <button type="button" className="wu-btn" onClick={() => print('puzzle')} disabled={!canPrint}>
-        Print puzzle
+        {hasKey ? puzzleLabel : 'Print worksheet'}
       </button>
-      <button type="button" className="wu-btn" onClick={() => print('key')} disabled={!canPrint}>
-        Print answer key
-      </button>
-      <button type="button" className="wu-btn" onClick={() => print('both')} disabled={!canPrint}>
-        Print both
-      </button>
+      {hasKey && (
+        <>
+          <button type="button" className="wu-btn" onClick={() => print('key')} disabled={!canPrint}>
+            Print answer key
+          </button>
+          <button type="button" className="wu-btn" onClick={() => print('both')} disabled={!canPrint}>
+            Print both
+          </button>
+        </>
+      )}
     </div>
+  )
+}
+
+/** One blank per hidden letter, the letter itself where it's shown; a gap between the words of a phrase. */
+export function LetterCells({ letters, groups, shown, lowercase, isKey = false }) {
+  let index = 0
+  return (
+    <span className="wu-blanks" aria-label={`${letters.length} letters`}>
+      {groups.map((len, g) => (
+        <span key={g} className="wu-blank-group">
+          {Array.from({ length: len }, () => {
+            const i = index++
+            const given = shown(i)
+            const ch = given || isKey ? cased(letters[i], lowercase) : ' '
+            const cls = given ? 'wu-blank-cell is-given' : isKey ? 'wu-blank-cell is-filled' : 'wu-blank-cell'
+            return (
+              <span key={i} className={cls}>
+                {ch}
+              </span>
+            )
+          })}
+        </span>
+      ))}
+    </span>
   )
 }
 

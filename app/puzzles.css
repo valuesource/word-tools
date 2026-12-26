@@ -358,6 +358,228 @@
   gap: 6px 24px;
 }
 
+/* Missing letters: in the key, the letters that were blank are filled in and underlined. */
+.wu-blank-cell.is-filled {
+  color: #111;
+  text-decoration: underline;
+}
+.wu-missing .wu-scramble-list li {
+  padding: 10px 0;
+}
+
+/* ABC order */
+.wu-abc-lines {
+  margin: 14px 0 0;
+  padding-left: 2em;
+}
+.wu-abc-lines.wu-cols-2,
+.wu-abc-lines.wu-cols-3,
+.wu-abc-number.wu-cols-2,
+.wu-abc-number.wu-cols-3 {
+  columns: 2 16em;
+  column-gap: 32px;
+}
+.wu-abc-lines li {
+  break-inside: avoid;
+  padding: 10px 0 4px;
+}
+.wu-abc-lines .wu-line {
+  width: min(16em, 100%);
+}
+.wu-abc-number {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.wu-abc-number li {
+  break-inside: avoid;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.wu-abc-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border: 2px solid #111;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.wu-abc-word {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+/* Handwriting lines. The metrics are Andika's, measured in Chrome 2026-12-25 (in em):
+   --asc/--desc are the font's ascent and descent, which fix where the baseline sits in the
+   line box; --cap is the height of tall letters like l (the top line) and --xh the height
+   of x (the dashed line). --lh is the row height: tall letters + descenders + a little room. */
+.wu-hw {
+  --asc: 1.22;
+  --desc: 0.39;
+  --cap: 0.781;
+  --xh: 0.498;
+  --lh: 1.32;
+  --base: calc((var(--lh) - var(--asc) - var(--desc)) / 2 + var(--asc));
+  margin-top: 8px;
+}
+.wu-hw-large .wu-hw { font-size: 44px; }
+.wu-hw-normal .wu-hw { font-size: 34px; }
+.wu-hw-small .wu-hw { font-size: 26px; }
+.wu-hw-word {
+  break-inside: avoid;
+  margin-bottom: 0.25em;
+}
+.wu-hw-row {
+  position: relative;
+  line-height: var(--lh);
+  height: calc(var(--lh) * 1em);
+  white-space: nowrap;
+  overflow: hidden;
+  padding-left: 0.2em;
+}
+.wu-hw-row::before {
+  /* top line and baseline */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((var(--base) - var(--cap)) * 1em);
+  height: calc(var(--cap) * 1em);
+  border-top: 1px solid #555;
+  border-bottom: 2px solid #111;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.wu-hw-row::after {
+  /* dashed middle line at the height of a small x */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((var(--base) - var(--xh)) * 1em);
+  border-top: 1px dashed #888;
+  pointer-events: none;
+}
+.wu-hw-row span {
+  position: relative;
+}
+.wu-hw-row.is-trace span {
+  color: #bdbdbd;
+}
+.wu-hw-row.is-model span {
+  color: #111;
+}
+
+/* Look, cover, write, check */
+.wu-lcwc {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  table-layout: fixed;
+}
+.wu-lcwc th,
+.wu-lcwc td {
+  border: 1px solid #111;
+  padding: 6px 8px;
+  text-align: left;
+}
+.wu-lcwc thead th {
+  font-size: 13px;
+  background: #f3f4f6;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.wu-lcwc tbody th {
+  font-size: 24px;
+  font-weight: 400;
+  border-right: 2px dashed #111; /* fold line */
+  height: 2.1em;
+  overflow-wrap: anywhere;
+}
+/* Fixed layout takes widths from <col>, since the header cells span two columns each. */
+.wu-lcwc-col-word {
+  width: 26%;
+}
+.wu-lcwc-col-check {
+  width: 2.6em;
+}
+
+/* Vocabulary matching */
+.wu-match-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.wu-match-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  gap: 24px;
+  align-items: center;
+  break-inside: avoid;
+}
+.wu-matching.is-lines .wu-match-row {
+  gap: 72px; /* room to draw the lines */
+}
+.wu-match-word {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+.wu-match-word strong {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.wu-match-num,
+.wu-match-label {
+  font-weight: 700;
+  flex: none;
+}
+.wu-match-meaning {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.wu-match-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #111;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.wu-matching.is-lines .wu-match-meaning .wu-match-dot {
+  align-self: center;
+}
+.wu-meanings {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.wu-meaning-field {
+  display: grid;
+  grid-template-columns: minmax(7em, 12em) minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  margin: 6px 0;
+}
+@media (max-width: 600px) {
+  .wu-meaning-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wu-matching.is-lines .wu-match-row {
+    gap: 28px;
+  }
+}
+
 /* ---- Print --------------------------------------------------------------------------------- */
 
 .wu-print-root {
@@ -482,5 +704,51 @@
   }
   .wu-print-root .wu-blank {
     max-width: none;
+  }
+
+  /* Spelling practice can run onto several pages; each word's lines stay together. */
+  .wu-print-root .wu-sheet.is-long {
+    break-inside: auto;
+  }
+  .wu-print-root .wu-hw-large .wu-hw { font-size: 34pt; }
+  .wu-print-root .wu-hw-normal .wu-hw { font-size: 26pt; }
+  .wu-print-root .wu-hw-small .wu-hw { font-size: 19pt; }
+  .wu-print-root .wu-lcwc tr {
+    break-inside: avoid;
+  }
+  .wu-print-root .wu-lcwc tbody th {
+    font-size: 17pt;
+  }
+  .wu-print-root .wu-abc-lines.wu-cols-2,
+  .wu-print-root .wu-abc-number.wu-cols-2 {
+    column-width: auto;
+    column-count: 2;
+  }
+  .wu-print-root .wu-abc-lines.wu-cols-3,
+  .wu-print-root .wu-abc-number.wu-cols-3 {
+    column-width: auto;
+    column-count: 3;
+    column-gap: 0.3in;
+  }
+  .wu-print-root .wu-cols-3 .wu-abc-word {
+    font-size: 12pt;
+  }
+  .wu-print-root .wu-abc-lines li {
+    padding: 7pt 0 2pt;
+  }
+  .wu-print-root .wu-abc-lines .wu-line {
+    width: 100%;
+  }
+  .wu-print-root .wu-match-grid {
+    gap: 9pt;
+  }
+  .wu-print-root .wu-match-word {
+    font-size: 13pt;
+  }
+  .wu-print-root .wu-match-meaning {
+    font-size: 11pt;
+  }
+  .wu-print-root .wu-matching.is-lines .wu-match-row {
+    gap: 0.9in;
   }
 }
