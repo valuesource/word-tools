@@ -73,7 +73,8 @@ export default function AboutPage() {
         <a href="https://github.com/words/an-array-of-english-words">an-array-of-english-words</a> (MIT License) and
         cover words of 2 to 15 letters. <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by
         Hermit Dave (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) puts familiar words
-        first. Word of the Day meanings come from WordNet 3.0, &copy; 2006 Princeton University. Some words on our site
+        first. Meanings for Word of the Day and the word-list pages come from WordNet 3.0, &copy; 2006 Princeton
+        University. Some words on our site
         may not be in every game&apos;s official dictionary, so check your game&apos;s rules if a play is challenged.
       </p>
 

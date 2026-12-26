@@ -177,6 +177,39 @@ function JumpLinks({ data, path }) {
   )
 }
 
+function TopMeanings({ meanings }) {
+  if (!meanings?.length) return null
+  return (
+    <section aria-labelledby="top-meanings" style={{ margin: '32px 0' }}>
+      <h2 id="top-meanings" style={{ fontSize: 20 }}>
+        Top words and what they mean
+      </h2>
+      <p style={{ color: 'var(--muted)' }}>The most common words on this list, with their most common meaning.</p>
+      <dl style={{ margin: 0 }}>
+        {meanings.map(({ word, senses }) => (
+          <div key={word} style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+            <dt style={{ fontWeight: 700 }}>
+              <a href={`/words-from-letters/${word}`}>{word.toUpperCase()}</a>
+            </dt>
+            {senses.map(({ partOfSpeech, meaning }) => (
+              <dd key={partOfSpeech} style={{ margin: '4px 0 0' }}>
+                <em style={{ color: 'var(--muted)' }}>{partOfSpeech}</em> {meaning}
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 12 }}>
+        Meanings from{' '}
+        <a href="https://wordnet.princeton.edu/" rel="noopener">
+          WordNet 3.0
+        </a>
+        , &copy; 2006 Princeton University.
+      </p>
+    </section>
+  )
+}
+
 function Pagination({ data, path }) {
   if (data.pages < 2) return null
   const { page, pages } = data
@@ -270,6 +303,8 @@ export default function ListPageTemplate({ title, intro, path, data, children })
           </section>
         ))}
         <Pagination data={data} path={path} />
+
+        <TopMeanings meanings={data.meanings} />
 
         {children}
       </main>
