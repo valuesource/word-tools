@@ -14,6 +14,10 @@ const links = [
     label: 'Word Lists',
   },
   {
+    href: '/worksheets',
+    label: 'Worksheets',
+  },
+  {
     href: '/guides',
     label: 'Guides',
   },
