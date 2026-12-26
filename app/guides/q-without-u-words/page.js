@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import GuideByline from '@/components/GuideByline'
 
 export const metadata = {
   title: 'Q Words Without U',
@@ -17,6 +18,7 @@ export default function QWithoutUWordsPage() {
       }}
     >
       <h1>Q Words Without U</h1>
+      <GuideByline updated="2026-12-25" />
 
       <p>
         Many word game players assume the letter Q is always followed by U, but
@@ -34,21 +36,46 @@ export default function QWithoutUWordsPage() {
       <h2>Common Q Words Without U</h2>
 
       <ul>
-        <li>QI</li>
-        <li>QAT</li>
-        <li>QIS</li>
-        <li>QADI</li>
-        <li>QOPH</li>
-        <li>FAQIR</li>
-        <li>TRANQ</li>
-        <li>SHEQEL</li>
-        <li>QINDAR</li>
+        <li>
+          <strong>QI</strong>: the vital life force in Chinese philosophy and
+          medicine, also spelled chi.
+        </li>
+        <li>
+          <strong>QIS</strong>: the plural of QI.
+        </li>
+        <li>
+          <strong>QAT</strong>: an evergreen shrub of East Africa and Arabia
+          whose leaves are chewed as a mild stimulant, also spelled khat.
+        </li>
+        <li>
+          <strong>QADI</strong>: a judge in a Muslim community who rules on
+          Islamic law, also spelled cadi.
+        </li>
+        <li>
+          <strong>QOPH</strong>: the 19th letter of the Hebrew alphabet, also
+          spelled koph.
+        </li>
+        <li>
+          <strong>FAQIR</strong>: a Muslim or Hindu holy man who lives on
+          alms, also spelled fakir.
+        </li>
+        <li>
+          <strong>TRANQ</strong>: informal short form of tranquilizer.
+        </li>
+        <li>
+          <strong>SHEQEL</strong>: the basic unit of money in Israel, also
+          spelled shekel.
+        </li>
+        <li>
+          <strong>QINDAR</strong>: a coin of Albania worth one hundredth of a
+          lek, also spelled qintar.
+        </li>
       </ul>
 
       <p>
-        Some of these words come from Arabic, Hebrew, Chinese, or other
-        languages adopted into English dictionaries used for competitive word
-        games.
+        Most of these words come from Arabic, Hebrew, Chinese, or Albanian,
+        where Q is not followed by U, and were adopted into the English
+        dictionaries used for competitive word games.
       </p>
 
       <h2>Why Q Words Without U Matter</h2>
@@ -72,22 +99,10 @@ export default function QWithoutUWordsPage() {
         crowded boards and can create multiple scoring opportunities.
       </p>
 
-      <ul>
-        <li>
-          <strong>QI</strong> — one of the most famous Scrabble words
-        </li>
-
-        <li>
-          <strong>QAT</strong> — a shrub commonly referenced in word games
-        </li>
-
-        <li>
-          <strong>QIS</strong> — plural form of QI
-        </li>
-      </ul>
-
       <p>
-        These words are useful because they require very few supporting tiles.
+        The three to learn first are <strong>QI</strong>, <strong>QIS</strong>{' '}
+        and <strong>QAT</strong>. They need very few supporting tiles, so you
+        can usually find a spot for them even on a crowded board.
       </p>
 
       <h2>How To Practice Q Words</h2>

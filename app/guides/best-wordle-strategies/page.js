@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import GuideByline from '@/components/GuideByline'
 
 export const metadata = {
   title: 'Best Wordle Strategies',
@@ -17,6 +18,7 @@ export default function BestWordleStrategiesPage() {
       }}
     >
       <h1>Best Wordle Strategies</h1>
+      <GuideByline updated="2026-05-13" />
 
       <p>
         Winning Wordle consistently is less about luck and more about using a

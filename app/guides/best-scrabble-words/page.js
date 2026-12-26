@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import GuideByline from '@/components/GuideByline'
 
 export const metadata = {
   title: 'Best Scrabble Words',
@@ -9,6 +10,7 @@ export default function BestScrabbleWordsPage() {
   return (
     <main style={{ maxWidth: 900, margin: '0 auto', padding: 40, lineHeight: 1.7 }}>
       <h1>Best Scrabble Words</h1>
+      <GuideByline updated="2026-05-13" />
 
       <p>
         The best Scrabble words are not always the longest words. Strong players
