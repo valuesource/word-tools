@@ -55,6 +55,10 @@ export default function Footer() {
             Word Lists
           </Link>
 
+          <Link href="/worksheets">
+            Worksheets
+          </Link>
+
           <Link href="/wordle-solver">
             Wordle Solver
           </Link>
