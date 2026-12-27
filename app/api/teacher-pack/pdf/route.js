@@ -5,13 +5,17 @@
 
 import { requireUser } from '@/lib/teacherPack/server'
 import { makeTeacherPdf, readPdfRequest } from '@/lib/teacherPack/pdf'
+import { tooMany, withinLimit } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request) {
-  const { active, response } = await requireUser(request)
+  const { user, active, response } = await requireUser(request)
   if (response) return response
   if (!active) return Response.json({ error: 'PDF downloads are part of the Teacher Pack.' }, { status: 402 })
+  if (!(await withinLimit('pdf', user.id))) {
+    return tooMany('You’ve made 30 PDFs in the last hour. Please wait a little before making more.')
+  }
 
   let body
   try {

@@ -156,6 +156,11 @@ export default function VocabMatchingTool() {
     setLookup({ state: 'loading', message: 'Looking up meanings…' })
     try {
       const res = await fetch(`/api/word-meanings?words=${encodeURIComponent(single.map((w) => w.letters.toLowerCase()).join(','))}`)
+      if (res.status === 429) {
+        const body = await res.json().catch(() => ({}))
+        setLookup({ state: 'error', message: body.error || 'Too many lookups for now. Please try again later.' })
+        return
+      }
       if (!res.ok) throw new Error(String(res.status))
       const { meanings: found } = await res.json()
       const next = { ...edits }
