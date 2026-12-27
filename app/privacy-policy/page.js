@@ -55,6 +55,12 @@ export default function PrivacyPolicyPage() {
           <strong>Letters you search for</strong> are used to show results. They are part of the page address, so
           they may appear in our analytics and server logs.
         </li>
+        <li>
+          <strong>Usage limits.</strong> To stop automated overuse, we count how often each visitor uses the dictionary
+          lookup on our worksheets and how often each Teacher Pack account makes a PDF. Visitors are counted by a
+          scrambled (hashed) form of their IP address, never the address itself, and the counts are deleted within
+          about a day. Printing and making worksheets in your browser is never counted.
+        </li>
       </ul>
       <p>
         This information is stored with our database provider, <a href="https://supabase.com/privacy">Supabase</a>,
