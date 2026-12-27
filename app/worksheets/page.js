@@ -147,6 +147,11 @@ export default function WorksheetsPage() {
           ))}
         </div>
 
+        <p>
+          Making worksheets every week? The <Link href="/teacher-pack">Teacher Pack</Link> adds clean PDF downloads, saved
+          word lists and a different version for every student.
+        </p>
+
         <section>
           <h2>One word list, many activities</h2>
           <p>

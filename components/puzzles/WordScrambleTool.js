@@ -21,6 +21,7 @@ import {
   usePrinter,
   useSavedWords,
 } from './PuzzleKit'
+import TeacherPackBar from '@/components/teacherPack/TeacherPackBar'
 
 const SAMPLE = TOPICS.animals
 const HINTS = [
@@ -179,6 +180,25 @@ export default function WordScrambleTool() {
         onShuffle={() => setSeed(randomSeed())}
         print={print}
         canPrint={hasWords}
+      />
+
+      <TeacherPackBar
+        id="sc-tp"
+        words={committed}
+        onLoad={(value) => {
+          setText(value)
+          commit(value)
+        }}
+        pdfRequest={() => ({
+          tool: 'scramble',
+          words: committed,
+          level,
+          seed,
+          paper,
+          mixOrder,
+          look: { title, nameLine, instructions, lowercase, hint, wordBank },
+        })}
+        pdfName={`${(title || 'word scramble').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`}
       />
 
       <Problems problems={sheet.problems} />

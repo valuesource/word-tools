@@ -1,5 +1,6 @@
 import { pickWordForDate, dateInZone, addDays } from '@/lib/wordOfTheDay'
 import { sendPickNotice } from '@/lib/pickNotice'
+import { clearOldCounts } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -22,6 +23,8 @@ export async function GET(request) {
       console.error('[word-of-the-day] pick email failed', e)
       result.noticeSent = false
     }
+    // Housekeeping that rides on this nightly job: day-old usage counts (lib/rateLimit.js).
+    result.usageCountsCleared = await clearOldCounts()
     return Response.json(result)
   } catch (e) {
     console.error('[word-of-the-day] pick failed', e)

@@ -22,6 +22,7 @@ import {
   usePrinter,
   useSavedWords,
 } from './PuzzleKit'
+import TeacherPackBar from '@/components/teacherPack/TeacherPackBar'
 
 const SAMPLE = TOPICS.animals
 const WHICH = [
@@ -167,6 +168,15 @@ export default function MissingLettersTool() {
         onShuffle={() => setSeed(randomSeed())}
         print={print}
         canPrint={hasWords}
+      />
+
+      <TeacherPackBar
+        id="ml-tp"
+        words={committed}
+        onLoad={(value) => {
+          setText(value)
+          commit(value)
+        }}
       />
 
       <Problems problems={sheet.problems} />

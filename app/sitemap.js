@@ -26,6 +26,7 @@ const staticPages = [
   ['/abc-order-worksheet', 0.8],
   ['/spelling-practice-worksheet', 0.8],
   ['/vocabulary-matching-worksheet', 0.8],
+  ['/teacher-pack', 0.6],
   ['/guides', 0.7],
   ['/guides/how-to-win-wordle', 0.7],
   ['/guides/best-wordle-strategies', 0.7],

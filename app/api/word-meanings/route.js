@@ -4,6 +4,7 @@
 // Response: { meanings: { cat: { partOfSpeech: 'noun', meaning: '…' } } }  (words not found are left out)
 
 import { supabase } from '@/lib/supabase'
+import { tooMany, visitorKey, withinLimit } from '@/lib/rateLimit'
 
 const MAX_WORDS = 30
 const POS_ORDER = ['noun', 'verb', 'adjective', 'adverb']
@@ -35,6 +36,11 @@ export async function GET(request) {
   ].slice(0, MAX_WORDS)
 
   if (!words.length) return Response.json({ meanings: {} })
+
+  // Repeat lookups are answered from the CDN cache and never reach this line.
+  if (!(await withinLimit('meanings', visitorKey(request)))) {
+    return tooMany('That’s a lot of dictionary lookups in one hour. Please try again later, or type the meanings in.')
+  }
 
   const { data, error } = await supabase
     .from('word_meanings')

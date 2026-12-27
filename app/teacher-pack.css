@@ -1,0 +1,137 @@
+/* Teacher Pack: the bar under each generator, /teacher-pack and /account. */
+
+.tp-bar {
+  margin: 4px 0 16px;
+  font-size: 15px;
+}
+.tp-bar.is-free {
+  color: var(--muted);
+}
+.tp-bar.is-member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.tp-badge {
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e7f3e5;
+  color: #2f6b2a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tp-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 8px;
+}
+.tp-group .wu-label {
+  width: 100%;
+}
+.tp-group select,
+.tp-group input[type='text'] {
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--dark);
+  min-width: 11em;
+}
+.tp-message {
+  width: 100%;
+  margin: 0;
+  font-size: 14px;
+}
+
+.tp-price {
+  margin: 20px 0 28px;
+  max-width: 520px;
+}
+.tp-price-amount {
+  font-size: 40px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+.tp-price-amount span {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tp-cta {
+  display: inline-block;
+  text-decoration: none;
+  margin-top: 6px;
+}
+.tp-plan-note {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+
+.tp-panel {
+  margin: 20px 0;
+}
+.tp-form {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+}
+.tp-form input {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+.tp-status.is-on {
+  font-weight: 700;
+  color: #2f6b2a;
+}
+.tp-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.tp-lists {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tp-lists li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Printed sheets carry one small site line for free visitors; Teacher Pack members print without it.
+   <body data-wu-member> is set by lib/teacherPack/browser.js while the pack is on. */
+@media print {
+  .wu-print-root .wu-sheet::after {
+    content: 'Made free at wordunscramblr.net';
+    display: block;
+    margin-top: 10pt;
+    font: 8.5pt Arial, Helvetica, sans-serif;
+    color: #555;
+    text-align: center;
+  }
+  body[data-wu-member] .wu-print-root .wu-sheet::after {
+    content: none;
+    display: none;
+  }
+}
