@@ -6,7 +6,7 @@ export const metadata = {
   alternates: { canonical: '/privacy-policy' },
 }
 
-const UPDATED = 'December 26, 2026'
+const UPDATED = 'January 1, 2027'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -48,8 +48,8 @@ export default function PrivacyPolicyPage() {
         </li>
         <li>
           <strong>Crossword progress.</strong> The Daily Grid saves your progress so you can come back to a puzzle.
-          It is stored under a random ID kept in your browser (or under your account if you are signed in). It does
-          not include your name or email address.
+          It is stored only in your own browser (local storage) and is not sent to us. Clearing your browser data
+          removes it.
         </li>
         <li>
           <strong>Letters you search for</strong> are used to show results. They are part of the page address, so

@@ -4,24 +4,18 @@
 // The Daily Grid — crossword page for a Next.js (App Router) site.
 // Rendered by app/crossword/page.js (which sets the page title/description).
 //
-// Setup (3 steps):
-//   1) npm install @supabase/supabase-js   (skip if already installed)
-//   2) Ensure these env vars exist (the Vercel↔Supabase integration adds them):
-//        NEXT_PUBLIC_SUPABASE_URL
-//        NEXT_PUBLIC_SUPABASE_ANON_KEY
-//   3) Run the SQL in crossword_supabase_setup.sql once in the Supabase SQL editor.
-//
-// If Supabase isn't configured yet, the page still works — it just keeps
-// progress in memory for the session instead of saving it.
+// Progress (and the Archive list) is saved in the visitor's own browser with
+// localStorage, one key per day: "dg_progress:YYYY-MM-DD". Nothing is sent to
+// a server. If the browser blocks storage, the page still works for the visit
+// and the Archive says progress can't be saved in this browser.
 //
 // All CSS/classes are scoped under `.dg-root` and prefixed `dg-`, so nothing
 // here can affect the rest of the site.
 // =============================================================================
 
 import { useEffect, useRef } from "react";
-import { createClient } from "@supabase/supabase-js";
 
-const TABLE = "crossword_progress";
+const KEY_PREFIX = "dg_progress:";
 
 export default function DailyGridPage() {
   const rootRef = useRef(null);
@@ -43,67 +37,47 @@ export default function DailyGridPage() {
       document.head.appendChild(l);
     }
 
-    // ---- Supabase client (guarded) ----------------------------------------
-    let supabase = null;
-    const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (SB_URL && SB_KEY) {
-      try { supabase = createClient(SB_URL, SB_KEY); } catch { supabase = null; }
-    }
-
-    async function resolveUserId() {
-      if (supabase) {
+    // ---- Local progress store (this browser only) ----------------------------
+    let STORAGE_OK = true;
+    function makeDb() {
+      const mem = {};
+      const ls = (() => {
         try {
-          const { data } = await supabase.auth.getUser();
-          if (data && data.user && data.user.id) return data.user.id;
-        } catch {}
-      }
-      // anonymous fallback so guests keep their progress on this browser
-      try {
-        let id = localStorage.getItem("dg_anon_id");
-        if (!id) {
-          id = "anon-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random());
-          localStorage.setItem("dg_anon_id", id);
-        }
-        return id;
-      } catch { return "anon"; }
-    }
-
-    function makeDb(sb, userId) {
-      if (!sb) {
-        const mem = {};
-        return {
-          async loadProgress(d) { return mem[d] || null; },
-          async saveProgress(d, o) { mem[d] = o; },
-          async listPlayed() {
-            return Object.keys(mem)
-              .map((d) => ({ date: d, solved: !!mem[d].solved }))
-              .sort((a, b) => (a.date < b.date ? 1 : -1));
-          },
-        };
-      }
+          const t = "dg_test";
+          window.localStorage.setItem(t, "1");
+          window.localStorage.removeItem(t);
+          return window.localStorage;
+        } catch { STORAGE_OK = false; return null; }
+      })();
       return {
         async loadProgress(d) {
-          try {
-            const { data } = await sb.from(TABLE).select("data")
-              .eq("user_id", userId).eq("puzzle_date", d).maybeSingle();
-            return data ? data.data : null;
-          } catch { return null; }
+          if (!ls) return mem[d] || null;
+          try { const raw = ls.getItem(KEY_PREFIX + d); return raw ? JSON.parse(raw) : null; }
+          catch { return null; }
         },
         async saveProgress(d, o) {
-          try {
-            await sb.from(TABLE).upsert(
-              { user_id: userId, puzzle_date: d, data: o, updated_at: new Date().toISOString() },
-              { onConflict: "user_id,puzzle_date" }
-            );
-          } catch {}
+          mem[d] = o;
+          if (!ls) return false;
+          try { ls.setItem(KEY_PREFIX + d, JSON.stringify(o)); return true; }
+          catch { STORAGE_OK = false; return false; }
         },
         async listPlayed() {
-          try {
-            const { data } = await sb.from(TABLE).select("puzzle_date,data")
-              .eq("user_id", userId).order("puzzle_date", { ascending: false });
-            return (data || []).map((r) => ({ date: r.puzzle_date, solved: !!(r.data && r.data.solved) }));
-          } catch { return []; }
+          const out = {};
+          Object.keys(mem).forEach((d) => { out[d] = !!mem[d].solved; });
+          if (ls) {
+            try {
+              for (let i = 0; i < ls.length; i++) {
+                const k = ls.key(i);
+                if (!k || !k.startsWith(KEY_PREFIX)) continue;
+                const d = k.slice(KEY_PREFIX.length);
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+                try { const o = JSON.parse(ls.getItem(k) || "null"); if (o) out[d] = !!o.solved; } catch {}
+              }
+            } catch {}
+          }
+          return Object.keys(out)
+            .map((d) => ({ date: d, solved: out[d] }))
+            .sort((x, y) => (x.date < y.date ? 1 : -1));
         },
       };
     }
@@ -364,7 +338,8 @@ export default function DailyGridPage() {
     async function openArchive(){
       const arr=await db.listPlayed();
       const ul=$("dg_arclist");ul.innerHTML="";
-      if(!arr.length){ul.innerHTML='<div class="dg-arcempty">No past puzzles yet. Solve a square or two and they\'ll be saved here automatically.</div>';}
+      if(!STORAGE_OK){ul.innerHTML='<div class="dg-arcempty">This browser is blocking saved data (for example, a private window or strict privacy settings), so progress can\'t be kept after you leave. Open the puzzle in a normal window to build your archive.</div>';if(!arr.length){$("dg_panel").classList.add("dg-on");return;}}
+      else if(!arr.length){ul.innerHTML='<div class="dg-arcempty">No past puzzles yet. Fill in a square or two and the day will be saved here automatically, in this browser.</div>';}
       arr.forEach(({date,solved})=>{
         const li=document.createElement("li");
         li.innerHTML=`<span class="dg-when">${prettyDate(date)}</span><span class="dg-pill ${solved?"dg-solved":""}">${solved?"Solved ✓":"In progress"}</span>`;
@@ -398,9 +373,8 @@ export default function DailyGridPage() {
     }
 
     (async function init(){
-      const userId=await resolveUserId();
       if(cancelled)return;
-      db=makeDb(supabase,userId);
+      db=makeDb();
       wire();
       await loadDate(fmtKey(new Date()));
     })();
@@ -547,7 +521,7 @@ export default function DailyGridPage() {
         </div>
 
         <div className="dg-foot">
-          A fresh interlocking puzzle every day. Progress saves to your account automatically and every past day is replayable from the Archive.
+          A fresh interlocking puzzle every day. Progress saves automatically in this browser, and every day you&apos;ve played is replayable from the Archive.
         </div>
       </div>
 
