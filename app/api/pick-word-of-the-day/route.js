@@ -7,14 +7,17 @@ export const maxDuration = 60
 
 // Nightly (vercel.json cron): picks tomorrow's Word Of The Day from today's trending searches.
 // Optional ?date=YYYY-MM-DD to (re)pick a specific day.
+// Optional ?dry=1 to see what would be picked: nothing is saved and no email is sent.
 export async function GET(request) {
   if (request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const requested = new URL(request.url).searchParams.get('date')
   const featureDate = /^\d{4}-\d{2}-\d{2}$/.test(requested || '') ? requested : addDays(dateInZone(), 1)
+  const dryRun = new URL(request.url).searchParams.get('dry') === '1'
 
   try {
+    if (dryRun) return Response.json(await pickWordForDate(featureDate, { dryRun: true }))
     const result = await pickWordForDate(featureDate)
     console.log('[word-of-the-day] picked', JSON.stringify(result))
     try {

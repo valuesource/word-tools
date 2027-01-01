@@ -1,4 +1,4 @@
-import { pickWordForDate, getScheduled, dateInZone } from '@/lib/wordOfTheDay'
+import { pickWordForDate, getScheduled, dateInZone, trendLabel } from '@/lib/wordOfTheDay'
 import { validSwapToken, swapUrl, escapeHtml } from '@/lib/pickNotice'
 
 export const dynamic = 'force-dynamic'
@@ -56,7 +56,7 @@ export async function POST(request) {
     const scheduled = await getScheduled(p.date)
     const w = scheduled.daily_words
     const why = result.source === 'trending'
-      ? `Trending in searches for “${escapeHtml(result.trend)}”.`
+      ? escapeHtml(trendLabel(result.trendSource, result.trend))
       : 'From your word list (no other trending word qualified).'
     return page(`
       <h2>New word for ${p.date}: ${escapeHtml(w.word.toUpperCase())}</h2>
